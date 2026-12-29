@@ -215,7 +215,7 @@ Current production setup:
 - **MongoDB Atlas**: Network Access allows `0.0.0.0/0` so Render can connect.
 - **Android APK**: rebuilt after deployment with `DEFAULT_API_URL` set to the Render URL (`mobile/src/config.ts`) and committed at `apk/ChatMobile-release.apk`.
 
-To redeploy after pushing to `main`: Render auto-deploys backend commits; for the web app run `cd frontend && npx vercel --prod` (or connect the Vercel project to the GitHub repo).
+To redeploy after pushing to `main`: Render auto-deploys backend commits; the Vercel GitHub integration uses root directory `frontend` and auto-deploys the web app. Manual web deploy: `cd frontend && npx vercel --prod`.
 
 ## Notes
 
