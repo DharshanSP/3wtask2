@@ -14,3 +14,4 @@ mobile/android/local.properties
 mobile/android/app/src/main/assets/index.android.bundle
 *.apk
 *.aab
+!apk/ChatMobile-release.apk
