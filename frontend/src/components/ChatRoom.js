@@ -3,6 +3,7 @@ import { avatarHue, roomDisplayName, roomInitials } from "../utils";
 import MessageList from "./MessageList";
 import MessageInput from "./MessageInput";
 import TypingIndicator from "./TypingIndicator";
+import BrandMark from "./BrandMark";
 
 function ChatRoom({
   room,
@@ -18,7 +19,9 @@ function ChatRoom({
   if (!room) {
     return (
       <div className="no-room">
-        <div className="no-room-mark">C</div>
+        <div className="no-room-mark">
+          <BrandMark />
+        </div>
         <h2>Select a room to start chatting</h2>
         <p>Create a room, pick an existing one, or start a direct message from the sidebar.</p>
       </div>

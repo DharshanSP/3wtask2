@@ -1,5 +1,6 @@
 import React from "react";
 import { APK_DOWNLOAD_URL, GITHUB_REPO_URL } from "../config";
+import BrandMark from "./BrandMark";
 import "./LandingPage.css";
 
 function FeatureIcon({ name }) {
@@ -26,7 +27,7 @@ function LandingPage({ onOpenChat }) {
     <div className="landing">
       <nav className="landing-nav">
         <a className="landing-brand" href="#top">
-          <span className="brand-mark small">C</span>
+          <BrandMark small />
           <span>Chatter</span>
         </a>
         <div className="landing-links">
@@ -317,7 +318,7 @@ function LandingPage({ onOpenChat }) {
 
       <footer className="landing-footer">
         <div className="landing-brand">
-          <span className="brand-mark small">C</span>
+          <BrandMark small />
           <span>Chatter</span>
         </div>
         <p>Real-time chat built with React, Node.js, Socket.io and MongoDB.</p>

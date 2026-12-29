@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { apiRequest } from "../api";
+import BrandMark from "./BrandMark";
 
 function AuthPage({ onAuth, onBack }) {
   const [mode, setMode] = useState("login");
@@ -63,7 +64,7 @@ function AuthPage({ onAuth, onBack }) {
           </button>
         )}
         <div className="auth-brand">
-          <div className="brand-mark">C</div>
+          <BrandMark />
           <div>
             <h1>Chatter</h1>
             <p>Real-time rooms, direct messages and presence.</p>

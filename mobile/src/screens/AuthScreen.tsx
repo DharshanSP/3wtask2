@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -80,7 +81,7 @@ function AuthScreen({ onAuth }: Props) {
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <View style={styles.brandRow}>
           <View style={styles.brandMark}>
-            <Text style={styles.brandLetter}>C</Text>
+            <Image source={require("../assets/logo-mark.png")} style={styles.brandLogo} resizeMode="contain" />
           </View>
           <View style={styles.flex}>
             <Text style={styles.title}>Chatter</Text>
@@ -202,12 +203,13 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 16,
-    backgroundColor: "#00a884",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
+    padding: 5,
     marginRight: 14,
   },
-  brandLetter: { color: "#04231c", fontSize: 24, fontWeight: "800" },
+  brandLogo: { width: "100%", height: "100%" },
   title: { color: "#e9edef", fontSize: 24, fontWeight: "700" },
   subtitle: { color: "#8696a0", fontSize: 13, marginTop: 2 },
   tabs: {

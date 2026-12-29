@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import AuthPage from "./components/AuthPage";
 import ChatApp from "./components/ChatApp";
 import LandingPage from "./components/LandingPage";
+import BrandMark from "./components/BrandMark";
 import { apiRequest } from "./api";
 import "./App.css";
 
@@ -69,7 +70,7 @@ function App() {
   if (checking) {
     return (
       <div className="splash">
-        <div className="brand-mark">C</div>
+        <BrandMark />
         <p>Checking session...</p>
       </div>
     );
