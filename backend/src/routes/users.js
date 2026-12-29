@@ -1,13 +1,15 @@
 const express = require("express");
 const User = require("../models/User");
 const { authenticate } = require("../middleware/auth");
+const { getOnlineUserIds } = require("../sockets");
 
 const router = express.Router();
 router.use(authenticate);
 
 router.get("/", async (req, res, next) => {
   try {
-    const users = await User.find({ _id: { $ne: req.user.id } })
+    const onlineIds = getOnlineUserIds().filter((id) => id !== String(req.user.id));
+    const users = await User.find({ _id: { $in: onlineIds } })
       .select("username isGuest")
       .sort({ username: 1 });
     return res.json({

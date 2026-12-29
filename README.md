@@ -43,7 +43,7 @@ Render free instances spin down after inactivity, so the first request may take 
 - **Real-time chat**: instant messaging via Socket.io scoped to rooms.
 - **Chat rooms**: create and join multiple independent group rooms.
 - **Direct messages**: 1-to-1 rooms, deduplicated per user pair.
-- **Online users**: per-room presence list with multi-tab/duplicate-socket handling.
+- **Online users**: per-room presence list with multi-tab/duplicate-socket handling; the People tab lists only currently connected users.
 - **Typing indicator**: "User is typing..." with automatic timeout.
 - **Chat history**: messages persisted in MongoDB and loaded on room join.
 - **Validation**: empty/whitespace messages rejected on client and server.

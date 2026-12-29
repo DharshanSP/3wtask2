@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { apiRequest } from "../api";
+import { createSocket } from "../socket";
 import { Room, User } from "../types";
 import { avatarColor, getOtherMember, initials, roomDisplayName } from "../utils";
 
@@ -54,6 +55,21 @@ function RoomsScreen({ token, user, onSelectRoom, onLogout }: Props) {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    const socket = createSocket(token);
+    const onPresenceChange = () => {
+      load();
+    };
+    socket.on("connect", onPresenceChange);
+    socket.on("onlinePeople", onPresenceChange);
+
+    return () => {
+      socket.off("connect", onPresenceChange);
+      socket.off("onlinePeople", onPresenceChange);
+      socket.disconnect();
+    };
+  }, [token, load]);
 
   const createRoom = async () => {
     const name = newRoomName.trim();
@@ -242,7 +258,7 @@ function RoomsScreen({ token, user, onSelectRoom, onLogout }: Props) {
             loading ? (
               <ActivityIndicator color="#00a884" style={styles.loader} />
             ) : (
-              <Text style={styles.emptyText}>No other users registered yet.</Text>
+              <Text style={styles.emptyText}>No other users online right now.</Text>
             )
           }
         />

@@ -92,6 +92,7 @@ function ChatApp({ token, user, onLogout }) {
     const onConnect = () => {
       setStatus("online");
       setError("");
+      loadUsers();
       const room = activeRoomRef.current;
       if (room) {
         socket.emit("joinRoom", { roomId: room._id }, (response) => {
@@ -112,6 +113,10 @@ function ChatApp({ token, user, onLogout }) {
 
     const onGuestExpired = () => {
       onLogout();
+    };
+
+    const onOnlinePeople = () => {
+      loadUsers();
     };
 
     const onOnlineUsers = (payload) => {
@@ -175,6 +180,7 @@ function ChatApp({ token, user, onLogout }) {
     socket.on("chatMessage", onChatMessage);
     socket.on("typing", onTyping);
     socket.on("guestExpired", onGuestExpired);
+    socket.on("onlinePeople", onOnlinePeople);
 
     return () => {
       socket.off("connect", onConnect);
@@ -185,12 +191,13 @@ function ChatApp({ token, user, onLogout }) {
       socket.off("chatMessage", onChatMessage);
       socket.off("typing", onTyping);
       socket.off("guestExpired", onGuestExpired);
+      socket.off("onlinePeople", onOnlinePeople);
       Object.keys(timers).forEach(clearTypingTimer);
       if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [token, user.id, onLogout]);
+  }, [token, user.id, onLogout, loadUsers]);
 
   const selectRoom = useCallback((room) => {
     const socket = socketRef.current;

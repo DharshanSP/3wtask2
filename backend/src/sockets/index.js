@@ -22,6 +22,14 @@ function untrackSocket(userId, socket) {
   if (sockets.size === 0) socketsByUser.delete(key);
 }
 
+function getOnlineUserIds() {
+  return Array.from(socketsByUser.keys());
+}
+
+function broadcastOnlinePeople(io) {
+  io.emit("onlinePeople", { userIds: getOnlineUserIds() });
+}
+
 function disconnectGuestSockets(userIds) {
   for (const userId of userIds) {
     const key = String(userId);
@@ -111,6 +119,7 @@ function initSockets(io) {
   io.on("connection", (socket) => {
     socket.data.joinedRooms = new Set();
     trackSocket(socket.user.id, socket);
+    broadcastOnlinePeople(io);
 
     let lastGuestTouch = Date.now();
     const touchGuestActivity = (force = false) => {
@@ -242,6 +251,7 @@ function initSockets(io) {
 
     socket.on("disconnect", async () => {
       untrackSocket(socket.user.id, socket);
+      broadcastOnlinePeople(io);
       for (const roomId of Array.from(socket.data.joinedRooms)) {
         socket.data.joinedRooms.delete(roomId);
         removeOnlineUser(roomId, socket.user.id, socket.id);
@@ -256,4 +266,9 @@ function initSockets(io) {
   });
 }
 
-module.exports = { initSockets, getOnlineUsers, disconnectGuestSockets };
+module.exports = {
+  initSockets,
+  getOnlineUsers,
+  getOnlineUserIds,
+  disconnectGuestSockets,
+};

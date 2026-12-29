@@ -159,13 +159,13 @@ function Sidebar({
       ) : (
         <div className="sidebar-section">
           <div className="list-header">
-            <span>People</span>
+            <span>Online people</span>
             <button type="button" className="link-btn" onClick={onRefresh}>
               Refresh
             </button>
           </div>
           <ul className="people-list">
-            {users.length === 0 && <li className="muted-text">No other users registered yet.</li>}
+            {users.length === 0 && <li className="muted-text">No other users online right now.</li>}
             {users.map((person) => {
               const existingDm = rooms.find(
                 (room) =>
