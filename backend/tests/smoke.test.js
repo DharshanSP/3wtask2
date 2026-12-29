@@ -189,6 +189,11 @@ test("rooms: create, list, join and direct messages", async () => {
     body: { userId: alice.user.id },
   });
   assert.equal(dmAgain.data.room._id, dmRoom._id);
+
+  const usersRes = await api("/api/users", { token: bob.token });
+  assert.equal(usersRes.status, 200);
+  assert.equal(usersRes.data.users.length, 1);
+  assert.equal(usersRes.data.users[0].username, "alice");
 });
 
 test("sockets: realtime messages, online users, typing and history", async () => {

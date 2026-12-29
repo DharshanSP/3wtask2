@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const authRoutes = require("./routes/auth");
 const roomRoutes = require("./routes/rooms");
+const userRoutes = require("./routes/users");
 
 function createApp() {
   const app = express();
@@ -25,6 +26,7 @@ function createApp() {
 
   app.use("/api/auth", authRoutes);
   app.use("/api/rooms", roomRoutes);
+  app.use("/api/users", userRoutes);
 
   app.use((req, res) => {
     res.status(404).json({ error: "Route not found" });
