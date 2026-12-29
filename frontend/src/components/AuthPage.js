@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { apiRequest } from "../api";
 
-function AuthPage({ onAuth }) {
+function AuthPage({ onAuth, onBack }) {
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -57,6 +57,11 @@ function AuthPage({ onAuth }) {
   return (
     <div className="auth-page">
       <div className="auth-card">
+        {onBack && (
+          <button type="button" className="auth-back" onClick={onBack}>
+            <span aria-hidden="true">&#8592;</span> Back to home
+          </button>
+        )}
         <div className="auth-brand">
           <div className="brand-mark">C</div>
           <div>

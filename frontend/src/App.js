@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import AuthPage from "./components/AuthPage";
 import ChatApp from "./components/ChatApp";
+import LandingPage from "./components/LandingPage";
 import { apiRequest } from "./api";
 import "./App.css";
 
@@ -23,6 +24,7 @@ function readStoredAuth() {
 function App() {
   const [auth, setAuth] = useState(readStoredAuth);
   const [checking, setChecking] = useState(Boolean(auth));
+  const [showAuth, setShowAuth] = useState(false);
 
   useEffect(() => {
     if (!auth) {
@@ -60,6 +62,7 @@ function App() {
   const handleLogout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    setShowAuth(false);
     setAuth(null);
   }, []);
 
@@ -72,7 +75,12 @@ function App() {
     );
   }
 
-  if (!auth) return <AuthPage onAuth={handleAuth} />;
+  if (!auth) {
+    if (!showAuth) {
+      return <LandingPage onOpenChat={() => setShowAuth(true)} />;
+    }
+    return <AuthPage onAuth={handleAuth} onBack={() => setShowAuth(false)} />;
+  }
 
   return <ChatApp token={auth.token} user={auth.user} onLogout={handleLogout} />;
 }
