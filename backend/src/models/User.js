@@ -18,8 +18,14 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    lastActiveAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
   { timestamps: true }
 );
+
+userSchema.index({ isGuest: 1, lastActiveAt: 1 });
 
 module.exports = mongoose.model("User", userSchema);

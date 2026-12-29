@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StatusBar, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Image, StatusBar, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { apiRequest } from "./src/api";
@@ -64,7 +64,7 @@ function AppContent() {
     return (
       <View style={styles.splash}>
         <View style={styles.brandMark}>
-          <Text style={styles.brandLetter}>C</Text>
+          <Image source={require("./src/assets/logo-mark.png")} style={styles.brandLogo} resizeMode="contain" />
         </View>
         <ActivityIndicator color="#00a884" style={styles.spinner} />
         <Text style={styles.splashText}>Checking session...</Text>
@@ -83,6 +83,7 @@ function AppContent() {
         user={auth.user}
         room={activeRoom}
         onBack={() => setActiveRoom(null)}
+        onGuestExpired={handleLogout}
       />
     );
   }
@@ -120,11 +121,12 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 17,
-    backgroundColor: "#00a884",
+    backgroundColor: "#ffffff",
     alignItems: "center",
     justifyContent: "center",
+    padding: 5,
   },
-  brandLetter: { color: "#04231c", fontSize: 26, fontWeight: "800" },
+  brandLogo: { width: "100%", height: "100%" },
   spinner: { marginTop: 18 },
   splashText: { color: "#8696a0", fontSize: 13, marginTop: 10 },
 });

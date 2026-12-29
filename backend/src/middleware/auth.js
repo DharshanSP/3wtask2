@@ -1,4 +1,6 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+const { touchGuest } = require("../services/guestCleanup");
 
 function signToken(user) {
   return jwt.sign(
@@ -12,7 +14,7 @@ function verifyToken(token) {
   return jwt.verify(token, process.env.JWT_SECRET);
 }
 
-function authenticate(req, res, next) {
+async function authenticate(req, res, next) {
   const header = req.headers.authorization || "";
   const [scheme, token] = header.split(" ");
   if (scheme !== "Bearer" || !token) {
@@ -20,6 +22,13 @@ function authenticate(req, res, next) {
   }
   try {
     const payload = verifyToken(token);
+    if (payload.isGuest) {
+      const guest = await User.exists({ _id: payload.id, isGuest: true });
+      if (!guest) {
+        return res.status(401).json({ error: "Guest session expired" });
+      }
+      await touchGuest(payload.id);
+    }
     req.user = { id: payload.id, username: payload.username, isGuest: payload.isGuest };
     return next();
   } catch (err) {

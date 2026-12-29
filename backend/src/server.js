@@ -4,7 +4,8 @@ const http = require("http");
 const { Server } = require("socket.io");
 const { connectDB } = require("./config/db");
 const { createApp } = require("./app");
-const { initSockets } = require("./sockets");
+const { initSockets, disconnectGuestSockets } = require("./sockets");
+const { startGuestCleanup } = require("./services/guestCleanup");
 
 async function start() {
   const port = Number(process.env.PORT) || 5000;
@@ -24,12 +25,16 @@ async function start() {
     },
   });
   initSockets(io);
+  const guestCleanup = startGuestCleanup({
+    onDeleted: ({ userIds }) => disconnectGuestSockets(userIds),
+  });
 
   server.listen(port, () => {
     console.log(`Chat backend listening on http://localhost:${port}`);
   });
 
   const shutdown = async () => {
+    guestCleanup.stop();
     io.close();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(1), 5000).unref();

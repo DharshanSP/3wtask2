@@ -21,9 +21,10 @@ interface Props {
   user: User;
   room: Room;
   onBack: () => void;
+  onGuestExpired: () => void;
 }
 
-function ChatScreen({ token, user, room, onBack }: Props) {
+function ChatScreen({ token, user, room, onBack, onGuestExpired }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<OnlineUser[]>([]);
   const [typingUsers, setTypingUsers] = useState<Record<string, string>>({});
@@ -81,6 +82,10 @@ function ChatScreen({ token, user, room, onBack }: Props) {
       setError(err.message || "Unable to connect to chat server");
     };
 
+    const onGuestExpiredEvent = () => {
+      onGuestExpired();
+    };
+
     const onHistory = (payload: { roomId: string; messages: Message[] }) => {
       if (payload.roomId !== room._id) return;
       setMessages(payload.messages || []);
@@ -124,6 +129,7 @@ function ChatScreen({ token, user, room, onBack }: Props) {
     socket.on("chatMessage", onMessage);
     socket.on("onlineUsers", onOnlineUsers);
     socket.on("typing", onTyping);
+    socket.on("guestExpired", onGuestExpiredEvent);
 
     return () => {
       socket.off("connect", onConnect);
@@ -133,13 +139,14 @@ function ChatScreen({ token, user, room, onBack }: Props) {
       socket.off("chatMessage", onMessage);
       socket.off("onlineUsers", onOnlineUsers);
       socket.off("typing", onTyping);
+      socket.off("guestExpired", onGuestExpiredEvent);
       Object.keys(timers).forEach(clearTimer);
       if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
       socket.emit("leaveRoom", { roomId: room._id });
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [token, room._id, user.id]);
+  }, [token, room._id, user.id, onGuestExpired]);
 
   const emitTyping = useCallback(
     (isTyping: boolean) => {

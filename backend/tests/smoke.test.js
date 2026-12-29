@@ -9,7 +9,10 @@ const { io: createClient } = require("socket.io-client");
 
 const { connectDB } = require("../src/config/db");
 const { createApp } = require("../src/app");
-const { initSockets } = require("../src/sockets");
+const { initSockets, disconnectGuestSockets } = require("../src/sockets");
+const { cleanupInactiveGuests } = require("../src/services/guestCleanup");
+const User = require("../src/models/User");
+const Room = require("../src/models/Room");
 
 let server;
 let io;
@@ -285,4 +288,84 @@ test("sockets: realtime messages, online users, typing and history", async () =>
     aliceSocket.disconnect();
     bobSocket.disconnect();
   }
+});
+
+test("guests: inactive guests are removed after 10 minutes of inactivity", async () => {
+  const idleRes = await api("/api/auth/guest", {
+    method: "POST",
+    body: { username: "idle_guest" },
+  });
+  const activeRes = await api("/api/auth/guest", {
+    method: "POST",
+    body: { username: "active_guest" },
+  });
+  assert.equal(idleRes.status, 201);
+  assert.equal(activeRes.status, 201);
+
+  const idleId = idleRes.data.user.id;
+  const activeId = activeRes.data.user.id;
+
+  const joinRes = await api(`/api/rooms/${groupRoom._id}/join`, {
+    method: "POST",
+    token: idleRes.data.token,
+  });
+  assert.equal(joinRes.status, 200);
+
+  const dmRes = await api("/api/rooms/dm", {
+    method: "POST",
+    token: idleRes.data.token,
+    body: { userId: alice.user.id },
+  });
+  assert.equal(dmRes.status, 200);
+  const idleDmId = dmRes.data.room._id;
+
+  const idleSocket = await connectSocket(idleRes.data.token);
+  let expiredEvent;
+  let disconnected;
+  try {
+    await User.updateOne(
+      { _id: idleId },
+      { $set: { lastActiveAt: new Date(Date.now() - 11 * 60 * 1000) } }
+    );
+    await User.updateOne(
+      { _id: activeId },
+      { $set: { lastActiveAt: new Date(Date.now() - 9 * 60 * 1000) } }
+    );
+
+    expiredEvent = waitForEvent(idleSocket, "guestExpired");
+    disconnected = new Promise((resolve) => idleSocket.once("disconnect", resolve));
+
+    const result = await cleanupInactiveGuests();
+    const deletedIds = result.userIds.map(String);
+    assert.ok(deletedIds.includes(String(idleId)));
+    assert.ok(!deletedIds.includes(String(activeId)));
+
+    disconnectGuestSockets(result.userIds);
+    const payload = await expiredEvent;
+    assert.match(payload.message, /inactivity/i);
+    await disconnected;
+  } finally {
+    idleSocket.disconnect();
+  }
+
+  const idleMe = await api("/api/auth/me", { token: idleRes.data.token });
+  assert.equal(idleMe.status, 401);
+  assert.equal(idleMe.data.error, "Guest session expired");
+
+  const activeMe = await api("/api/auth/me", { token: activeRes.data.token });
+  assert.equal(activeMe.status, 200);
+  assert.equal(activeMe.data.user.username, "active_guest");
+
+  const activeUser = await User.findById(activeId);
+  assert.ok(activeUser);
+  assert.ok(Date.now() - activeUser.lastActiveAt.getTime() < 5000);
+
+  const groupAfter = await Room.findById(groupRoom._id);
+  assert.ok(!groupAfter.members.map(String).includes(String(idleId)));
+  assert.equal(await Room.findById(idleDmId), null);
+
+  const usersRes = await api("/api/users", { token: alice.token });
+  const names = usersRes.data.users.map((user) => user.username);
+  assert.ok(!names.includes("idle_guest"));
+  assert.ok(names.includes("active_guest"));
 });

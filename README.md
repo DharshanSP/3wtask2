@@ -39,6 +39,7 @@ Render free instances spin down after inactivity, so the first request may take 
 ## Features
 
 - **Authentication**: username/password register & login (bcrypt + JWT), plus guest mode.
+- **Guest expiry**: guest accounts inactive for 10 minutes are automatically deleted, removed from rooms, and disconnected from live sessions.
 - **Real-time chat**: instant messaging via Socket.io scoped to rooms.
 - **Chat rooms**: create and join multiple independent group rooms.
 - **Direct messages**: 1-to-1 rooms, deduplicated per user pair.
@@ -81,6 +82,8 @@ The API and Socket.io server run on `http://localhost:5000` by default.
 | `JWT_SECRET` | Secret used to sign JWTs |
 | `JWT_EXPIRES_IN` | Token lifetime (default `7d`) |
 | `CLIENT_URL` | Comma-separated allowed CORS origins (default `http://localhost:3000`) |
+| `GUEST_INACTIVITY_MINUTES` | Minutes of inactivity before a guest is deleted (default `10`) |
+| `GUEST_CLEANUP_INTERVAL_SECONDS` | How often the guest cleanup job runs (default `60`) |
 
 > **SRV DNS note**: If Node fails with `querySrv ECONNREFUSED`, use the standard `mongodb://host1,host2,host3/...` connection string from Atlas (Connect > Drivers) instead of `mongodb+srv://`.
 
@@ -188,7 +191,7 @@ A socket is active in one room at a time; joining a new room automatically leave
 
 ## Data Models
 
-- **User**: `username` (unique), `passwordHash` (hidden, registered users), `isGuest`.
+- **User**: `username` (unique), `passwordHash` (hidden, registered users), `isGuest`, `lastActiveAt`.
 - **Room**: `name`, `type` (`group` | `dm`), `members`, `createdBy`, `dmKey` (unique sparse key for DMs).
 - **Message**: `room`, `sender`, `text` (max 2000 chars), timestamps, indexed by `{ room, createdAt }`.
 
@@ -199,7 +202,7 @@ cd backend
 npm test
 ```
 
-The backend smoke suite runs against a separate `chat_app_test` database on the configured Atlas cluster (dropped after the run) and covers auth validation, rooms/DMs, realtime messaging, typing, online presence, room switching, and history persistence.
+The backend smoke suite runs against a separate `chat_app_test` database on the configured Atlas cluster (dropped after the run) and covers auth validation, rooms/DMs, realtime messaging, typing, online presence, room switching, history persistence, and guest inactivity cleanup.
 
 ## Deployment
 

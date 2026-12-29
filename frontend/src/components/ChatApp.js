@@ -37,18 +37,26 @@ function ChatApp({ token, user, onLogout }) {
         })
       );
     } catch (err) {
+      if (err.status === 401) {
+        onLogout();
+        return;
+      }
       setError(err.message);
     }
-  }, [token]);
+  }, [token, onLogout]);
 
   const loadUsers = useCallback(async () => {
     try {
       const data = await apiRequest("/api/users", { token });
       setUsers(data.users);
     } catch (err) {
+      if (err.status === 401) {
+        onLogout();
+        return;
+      }
       setError(err.message);
     }
-  }, [token]);
+  }, [token, onLogout]);
 
   const refresh = useCallback(() => {
     loadRooms();
@@ -100,6 +108,10 @@ function ChatApp({ token, user, onLogout }) {
     const onConnectError = (err) => {
       setStatus("error");
       setError(err.message || "Unable to connect to chat server");
+    };
+
+    const onGuestExpired = () => {
+      onLogout();
     };
 
     const onOnlineUsers = (payload) => {
@@ -162,6 +174,7 @@ function ChatApp({ token, user, onLogout }) {
     socket.on("roomHistory", onRoomHistory);
     socket.on("chatMessage", onChatMessage);
     socket.on("typing", onTyping);
+    socket.on("guestExpired", onGuestExpired);
 
     return () => {
       socket.off("connect", onConnect);
@@ -171,12 +184,13 @@ function ChatApp({ token, user, onLogout }) {
       socket.off("roomHistory", onRoomHistory);
       socket.off("chatMessage", onChatMessage);
       socket.off("typing", onTyping);
+      socket.off("guestExpired", onGuestExpired);
       Object.keys(timers).forEach(clearTypingTimer);
       if (typingStopTimer.current) clearTimeout(typingStopTimer.current);
       socket.disconnect();
       socketRef.current = null;
     };
-  }, [token, user.id]);
+  }, [token, user.id, onLogout]);
 
   const selectRoom = useCallback((room) => {
     const socket = socketRef.current;

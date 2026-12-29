@@ -40,12 +40,16 @@ function RoomsScreen({ token, user, onSelectRoom, onLogout }: Props) {
       setUsers(usersData.users);
       setError("");
     } catch (err) {
+      if (err instanceof Error && (err as Error & { status?: number }).status === 401) {
+        onLogout();
+        return;
+      }
       setError(err instanceof Error ? err.message : "Failed to load rooms");
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [token]);
+  }, [token, onLogout]);
 
   useEffect(() => {
     load();
@@ -69,6 +73,10 @@ function RoomsScreen({ token, user, onSelectRoom, onLogout }: Props) {
       setRooms(prev => [data.room, ...prev.filter(r => r._id !== data.room._id)]);
       onSelectRoom(data.room);
     } catch (err) {
+      if (err instanceof Error && (err as Error & { status?: number }).status === 401) {
+        onLogout();
+        return;
+      }
       setError(err instanceof Error ? err.message : "Failed to create room");
     } finally {
       setCreating(false);
@@ -86,6 +94,10 @@ function RoomsScreen({ token, user, onSelectRoom, onLogout }: Props) {
       setRooms(prev => [data.room, ...prev.filter(r => r._id !== data.room._id)]);
       onSelectRoom(data.room);
     } catch (err) {
+      if (err instanceof Error && (err as Error & { status?: number }).status === 401) {
+        onLogout();
+        return;
+      }
       setError(err instanceof Error ? err.message : "Failed to open direct message");
     }
   };
