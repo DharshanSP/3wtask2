@@ -4,6 +4,17 @@ Full-stack real-time chat application built with **Node.js, Express, Socket.io, 
 
 Users can register/login or continue as a guest, create/join chat rooms, start 1-to-1 direct messages, send messages in real time, see online users per room, see typing indicators, and load persisted chat history from MongoDB.
 
+## Live Deployment
+
+| Component | URL |
+| --- | --- |
+| Web app (Vercel) | https://chatter-web-three.vercel.app |
+| Backend API + Socket.io (Render) | https://chatter-api-v4vr.onrender.com |
+| Health check | https://chatter-api-v4vr.onrender.com/api/health |
+| Android APK | [`apk/ChatMobile-release.apk`](apk/ChatMobile-release.apk) (pre-configured to use the Render backend) |
+
+Render free instances spin down after inactivity, so the first request may take ~30-50 seconds to wake up. The deployed backend uses the same MongoDB Atlas cluster (`chat_app` database) and allows the Vercel origin plus `http://localhost:3000` via `CLIENT_URL`.
+
 ## Repository Layout
 
 ```
@@ -103,8 +114,8 @@ npm run android
 
 Backend URL configuration:
 
-- Android emulator default: `http://10.0.2.2:5000` (maps to host `localhost`).
-- Physical device: open **Server settings** on the login screen and enter `http://<your-computer-LAN-IP>:5000` (phone and computer on the same network).
+- Default in the app: `https://chatter-api-v4vr.onrender.com` (deployed Render backend).
+- Local development: open **Server settings** on the login screen and enter `http://10.0.2.2:5000` (Android emulator) or `http://<your-computer-LAN-IP>:5000` (physical device).
 
 Build APKs:
 
@@ -189,6 +200,19 @@ npm test
 ```
 
 The backend smoke suite runs against a separate `chat_app_test` database on the configured Atlas cluster (dropped after the run) and covers auth validation, rooms/DMs, realtime messaging, typing, online presence, room switching, and history persistence.
+
+## Deployment
+
+Current production setup:
+
+- **Backend (Render)**: Web Service `chatter-api` (free plan, Singapore), root directory `backend`, build `npm install`, start `npm start`, health check `/api/health`. Env vars: `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`.
+  Dashboard: https://dashboard.render.com/web/srv-dcppsk3tqb8s73bjsa7g
+- **Frontend (Vercel)**: project `chatter-web` (Create React App preset), root directory `frontend`, build env `REACT_APP_API_URL=https://chatter-api-v4vr.onrender.com`.
+  Dashboard: https://vercel.com/dharshansps-projects/chatter-web
+- **MongoDB Atlas**: Network Access allows `0.0.0.0/0` so Render can connect.
+- **Android APK**: rebuilt after deployment with `DEFAULT_API_URL` set to the Render URL (`mobile/src/config.ts`) and committed at `apk/ChatMobile-release.apk`.
+
+To redeploy after pushing to `main`: Render auto-deploys backend commits; for the web app run `cd frontend && npx vercel --prod` (or connect the Vercel project to the GitHub repo).
 
 ## Notes
 

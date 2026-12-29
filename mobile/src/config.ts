@@ -1,4 +1,4 @@
-export const DEFAULT_API_URL = "http://10.0.2.2:5000";
+export const DEFAULT_API_URL = "https://chatter-api-v4vr.onrender.com";
 
 let apiUrl = DEFAULT_API_URL;
 
